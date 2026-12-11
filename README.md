@@ -1,7 +1,15 @@
 ## .vimrc
 
+### wget
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sygtt/dotfiles/main/vimrc -o ~/.vimrc
+wget https://raw.sygtt.cc/dotfiles/.vimrc
+```
+
+### curl
+
+```bash
+curl -fsSL https://raw.sygtt.cc/dotfiles/.vimrc -o ~/.vimrc
 ```
 
 ## .wezterm.lua
