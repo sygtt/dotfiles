@@ -1,0 +1,18 @@
+{
+  "name": "raw-dotfiles",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": ".",
+    "base_path": "/dotfiles",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "routes": [
+    {
+      "pattern": "raw.sygtt.cc/dotfiles/*",
+      "zone_name": "sygtt.cc"
+    }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}
