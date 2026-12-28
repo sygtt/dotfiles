@@ -17,4 +17,4 @@ git clone https://github.com/MichaelAquilina/zsh-you-should-use.git \
   ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/you-should-use
 
 # Download .zshrc from dotfiles
-curl -fsSL https://raw.githubusercontent.com/sygtt後で書く -o ~/.zshrc
+curl -fsSL https://raw.sygtt.cc/dotfiles/.zshrc -o ~/.zshrc
