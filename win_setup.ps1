@@ -1,42 +1,87 @@
-# Install Firefox (ja)
-winget install Mozilla.Firefox.ja
+$ErrorActionPreference = "Stop"
 
-# Install Microsoft PC Manager
-winget install 9PM860492SZD
+$apps = @(
+    @{ Id = "Mozilla.Firefox.ja"; Source = "winget" }
+    @{ Id = "9PM860492SZD"; Source = "msstore" }
+    @{ Id = "Spotify.Spotify"; Source = "winget" }
+    @{ Id = "Discord.Discord"; Source = "winget" }
+    @{ Id = "7zip.7zip"; Source = "winget" }
+    @{ Id = "Valve.Steam"; Source = "winget" }
+    @{ Id = "RiotGames.Valorant.AP"; Source = "winget" }
+    @{ Id = "XP8CLZL93F5Z4P"; Source = "msstore" }
+    @{ Id = "9NF8H0H7WMLT"; Source = "msstore" }
+)
 
-# Install Spotify
-winget install Spotify.Spotify
+$failed = @()
 
-# Install Discord
-winget install Discord.Discord
+# Update WinGet sources
+winget source update
 
-# Install 7zip
-winget install 7zip.7zip
+# Install applications
+foreach ($app in $apps) {
+    Write-Host "`nInstalling $($app.Id)..." -ForegroundColor Cyan
+
+    try {
+        winget install `
+            --id $app.Id `
+            --exact `
+            --source $app.Source `
+            --accept-package-agreements `
+            --accept-source-agreements
+
+        if ($LASTEXITCODE -ne 0) {
+            throw "Exit code: $LASTEXITCODE"
+        }
+    }
+    catch {
+        Write-Warning "$($app.Id): $_"
+        $failed += $app.Id
+    }
+}
 
 # Install Mozkey
-$release = Invoke-RestMethod `
-    "https://api.github.com/repos/koyasi777/mozkey/releases/latest"
+try {
+    Write-Host "`nInstalling Mozkey..." -ForegroundColor Cyan
 
-$asset = $release.assets |
-    Where-Object { $_.name -like "*_windows_x64.msi" } |
-    Select-Object -First 1
+    $release = Invoke-RestMethod `
+        "https://api.github.com/repos/koyasi777/mozkey/releases/latest"
 
-$msi = Join-Path $env:TEMP $asset.name
+    $asset = $release.assets |
+        Where-Object { $_.name -match '_x64\.msi$' } |
+        Select-Object -First 1
 
-Invoke-WebRequest $asset.browser_download_url -OutFile $msi
+    if (-not $asset) {
+        throw "Mozkey x64 MSI not found."
+    }
 
-Start-Process msiexec.exe `
-    -ArgumentList "/i `"$msi`"" `
-    -Wait
+    $msi = Join-Path $env:TEMP $asset.name
 
-# For Gaming Settings
-# Install Steam
-winget install Valve.Steam
+    Invoke-WebRequest `
+        -Uri $asset.browser_download_url `
+        -OutFile $msi `
+        -UseBasicParsing
 
-# Install Valorant
-winget install RiotGames.Valorant.AP
+    $process = Start-Process msiexec.exe `
+        -ArgumentList "/i `"$msi`" /norestart" `
+        -Wait `
+        -PassThru
 
-# Install NVIDIA App
-winget install XP8CLZL93F5Z4P
-# Install NVIDIA Control Pannel
-winget install 9NF8H0H7WMLT
+    if ($process.ExitCode -notin @(0, 3010, 1641)) {
+        throw "MSI exit code: $($process.ExitCode)"
+    }
+}
+catch {
+    Write-Warning "Mozkey: $_"
+    $failed += "Mozkey"
+}
+
+# Show results
+Write-Host "`n===== Installation Results ====="
+
+if ($failed.Count -eq 0) {
+    Write-Host "All installations completed." -ForegroundColor Green
+}
+else {
+    Write-Host "Failed installations:" -ForegroundColor Red
+    $failed | ForEach-Object { Write-Host " - $_" }
+}
